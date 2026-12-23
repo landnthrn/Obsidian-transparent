@@ -691,7 +691,8 @@ body.is-popout-window::before {
 body.theme-dark:not(.css-settings-manager):not(.bg-gradient):not(.bg-solid):not(.bg-custom):not(.preset-true-glass) .app-container::before,
 body.theme-dark.bg-auto:not(.preset-true-glass) .app-container::before,
 body.theme-dark:not(.css-settings-manager):not(.bg-gradient):not(.bg-solid):not(.bg-custom):not(.preset-true-glass).is-popout-window::before,
-body.theme-dark.bg-auto:not(.preset-true-glass).is-popout-window::before {
+body.theme-dark.bg-auto:not(.preset-true-glass).is-popout-window::before,
+body.theme-dark.preset-true-glass[inert]::after {
   background-image:
     linear-gradient(hsla(var(--color-accent-hsl, 255, 85%, 65%), 0.68),
       hsla(var(--color-accent-hsl, 255, 85%, 65%), 0.68)),
@@ -708,7 +709,8 @@ body.theme-dark.bg-auto:not(.preset-true-glass).is-popout-window::before {
 body.theme-light:not(.css-settings-manager):not(.bg-gradient):not(.bg-solid):not(.bg-custom):not(.preset-true-glass) .app-container::before,
 body.theme-light.bg-auto:not(.preset-true-glass) .app-container::before,
 body.theme-light:not(.css-settings-manager):not(.bg-gradient):not(.bg-solid):not(.bg-custom):not(.preset-true-glass).is-popout-window::before,
-body.theme-light.bg-auto:not(.preset-true-glass).is-popout-window::before {
+body.theme-light.bg-auto:not(.preset-true-glass).is-popout-window::before,
+body.theme-light.preset-true-glass[inert]::after {
   background-image: linear-gradient(var(--gradient-angle), var(--gradient-from) 0%, var(--gradient-to) 100%);
   background-color: unset;
   filter: blur(var(--background-blur));
@@ -784,6 +786,18 @@ body.theme-light.preset-true-glass.is-popout-window::before {
 body.theme-dark.preset-true-glass .app-container::before,
 body.theme-dark.preset-true-glass.is-popout-window::before {
   background-color: rgba(0, 0, 0, var(--glass-opacity));
+}
+
+/* Obsidian 1.16+ shows a saved snapshot of the last session while it starts (the only <body inert>).
+   It can't be see-through, so True Glass turns solid gray in it. Cover it with the auto background. */
+body.preset-true-glass[inert]::after {
+  content: "";
+  position: fixed;
+  inset: calc(-2 * var(--background-blur));
+  background-size: cover;
+  background-position: center;
+  z-index: 9999;
+  pointer-events: none;
 }
 
 /* ===================== Background Color Tint ===================== */
