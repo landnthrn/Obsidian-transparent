@@ -286,6 +286,16 @@ settings:
         max: 1
         step: 0.01
     -
+        id: startup-blur
+        title: "Startup Blur"
+        description: "Blur of the startup image. Uses Background Blur until you change it."
+        type: variable-number-slider
+        default: 80
+        min: 0
+        max: 200
+        step: 1
+        format: px
+    -
         id: animation-settings-section
         title: "⚛️ Animations"
         type: heading
@@ -1912,7 +1922,7 @@ body.no-animation *::after {
 body.css-settings-manager.preset-true-glass[inert]::after {
   content: "";
   position: fixed;
-  inset: calc(-2 * var(--background-blur));
+  inset: calc(-2 * var(--startup-blur, var(--background-blur)));
   background-image:
     linear-gradient(color-mix(in srgb, var(--startup-color, hsl(var(--color-accent-hsl, 255, 85%, 65%))) calc(var(--startup-color-opacity, 0.68) * 100%), transparent),
       color-mix(in srgb, var(--startup-color, hsl(var(--color-accent-hsl, 255, 85%, 65%))) calc(var(--startup-color-opacity, 0.68) * 100%), transparent)),
@@ -1923,7 +1933,7 @@ body.css-settings-manager.preset-true-glass[inert]::after {
   background-blend-mode: color, screen, normal;
   background-size: cover;
   background-position: center;
-  filter: brightness(0.68) saturate(1.18) blur(var(--background-blur));
+  filter: brightness(0.68) saturate(1.18) blur(var(--startup-blur, var(--background-blur)));
   z-index: 9999;
   pointer-events: none;
 }
