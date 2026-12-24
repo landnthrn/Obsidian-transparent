@@ -294,6 +294,15 @@ settings:
         format: hex
         default: '#'
     -
+        id: startup-color-opacity
+        title: "Startup Color Opacity"
+        description: "How strongly the color tints the startup image. 0 = no tint."
+        type: variable-number-slider
+        default: 0.68
+        min: 0
+        max: 1
+        step: 0.01
+    -
         id: startup-blur
         title: "Startup Blur"
         description: "Blur of the startup image. Uses Background Blur until you change it."
@@ -692,6 +701,7 @@ body:not(.bg-custom) .setting-item[data-id*="bg-custom-url"] {
 
 /* Conditional UI: hide startup options the selected style doesn't use */
 body.startup-image-only .setting-item[data-id*="startup-color"],
+body.startup-solid .setting-item[data-id*="startup-color-opacity"],
 body.startup-solid .setting-item[data-id*="startup-blur"] {
   display: none;
 }
@@ -738,6 +748,7 @@ body.is-popout-window::before {
 body:not(.css-settings-manager) .app-container::before,
 body[inert]::after {
   --splash-color: var(--startup-color);
+  --splash-opacity: var(--startup-color-opacity);
   --splash-blur: var(--startup-blur);
 }
 
@@ -749,10 +760,10 @@ body.theme-dark:not(.css-settings-manager):not(.bg-gradient):not(.bg-solid):not(
 body.theme-dark.bg-auto:not(.preset-true-glass).is-popout-window::before,
 body.preset-true-glass[inert]::after {
   background-image:
-    linear-gradient(var(--splash-color, hsla(var(--color-accent-hsl, 255, 85%, 65%), 0.68)),
-      var(--splash-color, hsla(var(--color-accent-hsl, 255, 85%, 65%), 0.68))),
+    linear-gradient(color-mix(in srgb, var(--splash-color, hsl(var(--color-accent-hsl, 255, 85%, 65%))) calc(var(--splash-opacity, 0.68) * 100%), transparent),
+      color-mix(in srgb, var(--splash-color, hsl(var(--color-accent-hsl, 255, 85%, 65%))) calc(var(--splash-opacity, 0.68) * 100%), transparent)),
     radial-gradient(circle at 50% 46%,
-      color-mix(in srgb, var(--splash-color, hsl(var(--color-accent-hsl, 255, 85%, 65%))) 46%, transparent) 0%,
+      color-mix(in srgb, var(--splash-color, hsl(var(--color-accent-hsl, 255, 85%, 65%))) calc(var(--splash-opacity, 0.68) * 68%), transparent) 0%,
       transparent 62%),
     var(--background-image-base64);
   background-blend-mode: color, screen, normal;
