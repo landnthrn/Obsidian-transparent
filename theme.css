@@ -269,9 +269,26 @@ settings:
         level: 1
         collapsed: false
     -
+        id: startup-style
+        title: "Startup Style"
+        description: "What the True Glass preset shows while Obsidian loads."
+        type: class-select
+        allowEmpty: false
+        default: "startup-tinted"
+        options:
+            -
+                label: "Image & Color Tint"
+                value: startup-tinted
+            -
+                label: "Image Only"
+                value: startup-image-only
+            -
+                label: "Solid Color Only"
+                value: startup-solid
+    -
         id: startup-color
         title: "Startup Color"
-        description: "Tints the startup image. Uses your accent color until you pick one."
+        description: "Tints the startup image, or fills the screen with Solid Color Only."
         type: variable-color
         opacity: false
         format: hex
@@ -681,6 +698,13 @@ body .h-scroll-handle {
 
 /* Conditional UI: hide custom URL input unless bg-custom is selected */
 body:not(.bg-custom) .setting-item[data-id*="bg-custom-url"] {
+  display: none;
+}
+
+/* Conditional UI: hide startup options the selected style doesn't use */
+body.startup-image-only .setting-item[data-id*="startup-color"],
+body.startup-solid .setting-item[data-id*="startup-color-opacity"],
+body.startup-solid .setting-item[data-id*="startup-blur"] {
   display: none;
 }
 
@@ -1936,6 +1960,17 @@ body.css-settings-manager.preset-true-glass[inert]::after {
   filter: brightness(0.68) saturate(1.18) blur(var(--startup-blur, var(--background-blur)));
   z-index: 9999;
   pointer-events: none;
+}
+
+body.preset-true-glass.startup-image-only[inert]::after {
+  background-image: var(--background-image-base64);
+  filter: blur(var(--startup-blur, var(--background-blur)));
+}
+
+body.preset-true-glass.startup-solid[inert]::after {
+  background-image: none;
+  background-color: var(--startup-color, hsl(var(--color-accent-hsl, 255, 85%, 65%)));
+  filter: none;
 }
 
 /* ===================== Startup Screen ===================== */
