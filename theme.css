@@ -777,6 +777,17 @@ body.theme-dark.preset-true-glass.is-popout-window::before {
   background-color: rgba(0, 0, 0, var(--glass-opacity));
 }
 
+/* Obsidian 1.16+ shows a saved snapshot of the last session while it starts (the only <body inert>).
+   Its page is opaque in dark mode, so True Glass turns solid gray in it. Make it see-through. */
+:root:has(> body.preset-true-glass[inert]) {
+  color-scheme: normal;
+}
+
+/* Keep the app hidden while it loads under the snapshot */
+#startup-snapshot ~ .app-container {
+  opacity: 0;
+}
+
 /* ===================== Background Color Tint ===================== */
 /*
    Tint overlay via ::after. Works in both dark and light mode.
