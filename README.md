@@ -78,6 +78,12 @@ you can find the roadmap and some info for devs etc
 3. Select **Install and Use**.
 
 4. ⚠️ **Important**: To unlock all customization options, theme presets, and the "100% True Glass" (OS transparency) effect, you **must** install the [Style Settings](https://github.com/mgmeyers/obsidian-style-settings) community plugin.
+
+### How to set custom startup image
+
+Add and enable the `transp-theme_start-image.css` file from [releases](https://github.com/landnthrn/Obsidian-transparent/releases/latest) in your Obsidian CSS snippets.  
+Replace the base64 url inside it and restart Obsidian.
+
 <!--
 ### Star History
 
