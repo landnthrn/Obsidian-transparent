@@ -263,6 +263,29 @@ settings:
         max: 0.35
         step: 0.01
     -
+        id: startup-section
+        title: "🚀 Startup"
+        type: heading
+        level: 1
+        collapsed: false
+    -
+        id: startup-color
+        title: "Startup Color"
+        description: "Tints the startup image. Uses your accent color until you pick one."
+        type: variable-color
+        opacity: false
+        format: hex
+        default: '#'
+    -
+        id: startup-color-opacity
+        title: "Startup Color Opacity"
+        description: "How strongly the color tints the startup image."
+        type: variable-number-slider
+        default: 0.68
+        min: 0
+        max: 1
+        step: 0.01
+    -
         id: animation-settings-section
         title: "⚛️ Animations"
         type: heading
@@ -1882,6 +1905,30 @@ body.no-animation *::after {
 */
 
 /* ===================== No animations ===================== */
+
+/* ===================== Startup Screen ===================== */
+/* Obsidian 1.16+ shows a saved snapshot of the last session while it starts (the only <body inert>).
+   It has an opaque background, so True Glass shows up as solid gray in it. Cover it with the startup image. */
+body.css-settings-manager.preset-true-glass[inert]::after {
+  content: "";
+  position: fixed;
+  inset: calc(-2 * var(--background-blur));
+  background-image:
+    linear-gradient(color-mix(in srgb, var(--startup-color, hsl(var(--color-accent-hsl, 255, 85%, 65%))) calc(var(--startup-color-opacity, 0.68) * 100%), transparent),
+      color-mix(in srgb, var(--startup-color, hsl(var(--color-accent-hsl, 255, 85%, 65%))) calc(var(--startup-color-opacity, 0.68) * 100%), transparent)),
+    radial-gradient(circle at 50% 46%,
+      color-mix(in srgb, var(--startup-color, hsl(var(--color-accent-hsl, 255, 85%, 65%))) calc(var(--startup-color-opacity, 0.68) * 68%), transparent) 0%,
+      transparent 62%),
+    var(--background-image-base64);
+  background-blend-mode: color, screen, normal;
+  background-size: cover;
+  background-position: center;
+  filter: brightness(0.68) saturate(1.18) blur(var(--background-blur));
+  z-index: 9999;
+  pointer-events: none;
+}
+
+/* ===================== Startup Screen ===================== */
 
 /* ===================== Startup Animation (Splash Screen) ===================== */
 /* as for 18 may 2026 this code works on mobile and computer */
