@@ -1585,10 +1585,6 @@ body .mobile-toolbar .mobile-toolbar-floating-options {
 }
 
 /* Hide every scrollbar in obsidian based from https://github.com/Lithou/Sandbox/blob/main/.obsidian/snippets/scrollbar.css */
-::-webkit-scrollbar {
-  visibility: hidden;
-}
-
 ::-webkit-scrollbar-thumb {
   visibility: hidden;
 }
