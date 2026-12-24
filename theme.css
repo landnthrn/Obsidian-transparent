@@ -277,18 +277,18 @@ settings:
         default: "startup-tinted"
         options:
             -
-                label: "Tinted Image"
+                label: "Image & Color Tint"
                 value: startup-tinted
             -
-                label: "Image Only (No Color)"
+                label: "Image Only"
                 value: startup-image-only
             -
-                label: "Solid Color (No Image)"
+                label: "Solid Color Only"
                 value: startup-solid
     -
         id: startup-color
         title: "Startup Color"
-        description: "Tints the startup image, or fills the screen with Solid Color. Uses your accent color until you pick one."
+        description: "Tints the startup image, or fills the screen with Solid Color Only. Uses your accent color until you pick one."
         type: variable-color
         opacity: false
         format: hex
