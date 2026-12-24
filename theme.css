@@ -271,7 +271,7 @@ settings:
     -
         id: startup-style
         title: "Startup Style"
-        description: "What the True Glass preset shows while Obsidian loads. Changes show the next time you open Obsidian."
+        description: "What the True Glass preset shows while Obsidian loads."
         type: class-select
         allowEmpty: false
         default: "startup-tinted"
@@ -288,7 +288,7 @@ settings:
     -
         id: startup-color
         title: "Startup Color"
-        description: "Tints the startup image, or fills the screen with Solid Color Only. Uses your accent color until you pick one."
+        description: "Tints the startup image, or fills the screen with Solid Color Only."
         type: variable-color
         opacity: false
         format: hex
@@ -296,7 +296,7 @@ settings:
     -
         id: startup-color-opacity
         title: "Startup Color Opacity"
-        description: "How strongly the color tints the startup image. 0 = no tint."
+        description: "How strongly the color tints the startup image."
         type: variable-number-slider
         default: 0.68
         min: 0
