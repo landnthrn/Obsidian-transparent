@@ -747,7 +747,7 @@ body.theme-dark:not(.css-settings-manager):not(.bg-gradient):not(.bg-solid):not(
 body.theme-dark.bg-auto:not(.preset-true-glass) .app-container::before,
 body.theme-dark:not(.css-settings-manager):not(.bg-gradient):not(.bg-solid):not(.bg-custom):not(.preset-true-glass).is-popout-window::before,
 body.theme-dark.bg-auto:not(.preset-true-glass).is-popout-window::before,
-body.theme-dark.preset-true-glass[inert]::after {
+body.preset-true-glass[inert]::after {
   background-image:
     linear-gradient(var(--splash-color, hsla(var(--color-accent-hsl, 255, 85%, 65%), 0.68)),
       var(--splash-color, hsla(var(--color-accent-hsl, 255, 85%, 65%), 0.68))),
@@ -764,8 +764,7 @@ body.theme-dark.preset-true-glass[inert]::after {
 body.theme-light:not(.css-settings-manager):not(.bg-gradient):not(.bg-solid):not(.bg-custom):not(.preset-true-glass) .app-container::before,
 body.theme-light.bg-auto:not(.preset-true-glass) .app-container::before,
 body.theme-light:not(.css-settings-manager):not(.bg-gradient):not(.bg-solid):not(.bg-custom):not(.preset-true-glass).is-popout-window::before,
-body.theme-light.bg-auto:not(.preset-true-glass).is-popout-window::before,
-body.theme-light.preset-true-glass[inert]::after {
+body.theme-light.bg-auto:not(.preset-true-glass).is-popout-window::before {
   background-image: linear-gradient(var(--gradient-angle), var(--splash-color, var(--gradient-from)) 0%, var(--splash-color, var(--gradient-to)) 100%);
   background-color: unset;
   filter: blur(var(--splash-blur, var(--background-blur)));
