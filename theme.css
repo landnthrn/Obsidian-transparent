@@ -269,6 +269,12 @@ settings:
         level: 1
         collapsed: false
     -
+        id: startup-splash
+        title: "Enable Startup Splash"
+        description: "When off, the True Glass preset shows a see-through preview of your last session while Obsidian loads, if it's not working well enabling startup splash is a good fallback."
+        type: class-toggle
+        default: true
+    -
         id: startup-style
         title: "Startup Style"
         description: "What the True Glass preset shows while Obsidian loads."
@@ -701,7 +707,10 @@ body:not(.bg-custom) .setting-item[data-id*="bg-custom-url"] {
   display: none;
 }
 
-/* Conditional UI: hide startup options the selected style doesn't use */
+/* Conditional UI: hide startup options that aren't in use */
+body:not(.startup-splash) .setting-item[data-id*="startup-style"],
+body:not(.startup-splash) .setting-item[data-id*="startup-color"],
+body:not(.startup-splash) .setting-item[data-id*="startup-blur"],
 body.startup-image-only .setting-item[data-id*="startup-color"],
 body.startup-solid .setting-item[data-id*="startup-color-opacity"],
 body.startup-solid .setting-item[data-id*="startup-blur"] {
@@ -1942,8 +1951,8 @@ body.no-animation *::after {
 
 /* ===================== Startup Screen ===================== */
 /* Obsidian 1.16+ shows a saved snapshot of the last session while it starts (the only <body inert>).
-   It has an opaque background, so True Glass shows up as solid gray in it. Cover it with the startup image. */
-body.css-settings-manager.preset-true-glass[inert]::after {
+   Its page is opaque in dark mode, so True Glass turns solid gray in it. Cover it with the splash. */
+body.preset-true-glass.startup-splash[inert]::after {
   content: "";
   position: fixed;
   inset: calc(-2 * var(--startup-blur, var(--background-blur)));
@@ -1962,15 +1971,25 @@ body.css-settings-manager.preset-true-glass[inert]::after {
   pointer-events: none;
 }
 
-body.preset-true-glass.startup-image-only[inert]::after {
+body.preset-true-glass.startup-splash.startup-image-only[inert]::after {
   background-image: var(--background-image-base64);
   filter: blur(var(--startup-blur, var(--background-blur)));
 }
 
-body.preset-true-glass.startup-solid[inert]::after {
+body.preset-true-glass.startup-splash.startup-solid[inert]::after {
   background-image: none;
   background-color: var(--startup-color, hsl(var(--color-accent-hsl, 255, 85%, 65%)));
   filter: none;
+}
+
+/* Splash off: make the snapshot see-through */
+:root:has(> body.preset-true-glass[inert]:not(.startup-splash)) {
+  color-scheme: normal;
+}
+
+/* Keep the app hidden while it loads under the snapshot */
+#startup-snapshot ~ .app-container {
+  opacity: 0;
 }
 
 /* ===================== Startup Screen ===================== */
