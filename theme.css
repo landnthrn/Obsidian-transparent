@@ -263,6 +263,20 @@ settings:
         max: 0.35
         step: 0.01
     -
+        id: startup-section
+        title: "🚀 Startup"
+        type: heading
+        level: 1
+        collapsed: false
+    -
+        id: startup-color
+        title: "Startup Color"
+        description: "Color of the splash shown while Obsidian loads. Uses your accent color until you pick one. Changes show the next time you open Obsidian."
+        type: variable-color
+        opacity: false
+        format: hex
+        default: '#'
+    -
         id: animation-settings-section
         title: "⚛️ Animations"
         type: heading
@@ -686,6 +700,13 @@ body.is-popout-window::before {
   backface-visibility: hidden;
 }
 
+/* Startup options only apply before Style Settings loads and in Obsidian's startup snapshot (<body inert>).
+   When one isn't set, the auto background below uses its normal value. */
+body:not(.css-settings-manager) .app-container::before,
+body[inert]::after {
+  --splash-color: var(--startup-color);
+}
+
 /* === AUTO (default) === */
 /* Dark auto: base64 wallpaper, accent-tinted and dimmed */
 body.theme-dark:not(.css-settings-manager):not(.bg-gradient):not(.bg-solid):not(.bg-custom):not(.preset-true-glass) .app-container::before,
@@ -694,10 +715,10 @@ body.theme-dark:not(.css-settings-manager):not(.bg-gradient):not(.bg-solid):not(
 body.theme-dark.bg-auto:not(.preset-true-glass).is-popout-window::before,
 body.theme-dark.preset-true-glass[inert]::after {
   background-image:
-    linear-gradient(hsla(var(--color-accent-hsl, 255, 85%, 65%), 0.68),
-      hsla(var(--color-accent-hsl, 255, 85%, 65%), 0.68)),
+    linear-gradient(var(--splash-color, hsla(var(--color-accent-hsl, 255, 85%, 65%), 0.68)),
+      var(--splash-color, hsla(var(--color-accent-hsl, 255, 85%, 65%), 0.68))),
     radial-gradient(circle at 50% 46%,
-      hsla(var(--color-accent-hsl, 255, 85%, 65%), 0.46) 0%,
+      color-mix(in srgb, var(--splash-color, hsl(var(--color-accent-hsl, 255, 85%, 65%))) 46%, transparent) 0%,
       transparent 62%),
     var(--background-image-base64);
   background-blend-mode: color, screen, normal;
@@ -711,7 +732,7 @@ body.theme-light.bg-auto:not(.preset-true-glass) .app-container::before,
 body.theme-light:not(.css-settings-manager):not(.bg-gradient):not(.bg-solid):not(.bg-custom):not(.preset-true-glass).is-popout-window::before,
 body.theme-light.bg-auto:not(.preset-true-glass).is-popout-window::before,
 body.theme-light.preset-true-glass[inert]::after {
-  background-image: linear-gradient(var(--gradient-angle), var(--gradient-from) 0%, var(--gradient-to) 100%);
+  background-image: linear-gradient(var(--gradient-angle), var(--splash-color, var(--gradient-from)) 0%, var(--splash-color, var(--gradient-to)) 100%);
   background-color: unset;
   filter: blur(var(--background-blur));
 }
