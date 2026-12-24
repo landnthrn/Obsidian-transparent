@@ -269,9 +269,26 @@ settings:
         level: 1
         collapsed: false
     -
+        id: startup-style
+        title: "Startup Style"
+        description: "What the True Glass preset shows while Obsidian loads. Changes show the next time you open Obsidian."
+        type: class-select
+        allowEmpty: false
+        default: "startup-tinted"
+        options:
+            -
+                label: "Tinted Image"
+                value: startup-tinted
+            -
+                label: "Image Only (No Color)"
+                value: startup-image-only
+            -
+                label: "Solid Color (No Image)"
+                value: startup-solid
+    -
         id: startup-color
         title: "Startup Color"
-        description: "Color of the splash shown while Obsidian loads. Uses your accent color until you pick one. Changes show the next time you open Obsidian."
+        description: "Tints the startup image, or fills the screen with Solid Color. Uses your accent color until you pick one."
         type: variable-color
         opacity: false
         format: hex
@@ -673,6 +690,12 @@ body:not(.bg-custom) .setting-item[data-id*="bg-custom-url"] {
   display: none;
 }
 
+/* Conditional UI: hide startup options the selected style doesn't use */
+body.startup-image-only .setting-item[data-id*="startup-color"],
+body.startup-solid .setting-item[data-id*="startup-blur"] {
+  display: none;
+}
+
 /* Conditional UI: hide glass opacity input unless preset-true-glass is selected */
 body:not(.preset-true-glass) .setting-item[data-id*="glass-opacity"] {
   display: none;
@@ -830,6 +853,17 @@ body.preset-true-glass[inert]::after {
   background-position: center;
   z-index: 9999;
   pointer-events: none;
+}
+
+body.preset-true-glass.startup-image-only[inert]::after {
+  background-image: var(--background-image-base64);
+  filter: blur(var(--splash-blur, var(--background-blur)));
+}
+
+body.preset-true-glass.startup-solid[inert]::after {
+  background-image: none;
+  background-color: var(--splash-color, hsl(var(--color-accent-hsl, 255, 85%, 65%)));
+  filter: none;
 }
 
 /* ===================== Background Color Tint ===================== */
