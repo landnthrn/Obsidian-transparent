@@ -277,6 +277,16 @@ settings:
         format: hex
         default: '#'
     -
+        id: startup-blur
+        title: "Startup Blur"
+        description: "Blur of the startup image. Uses Background Blur until you change it."
+        type: variable-number-slider
+        default: 80
+        min: 0
+        max: 200
+        step: 1
+        format: px
+    -
         id: animation-settings-section
         title: "⚛️ Animations"
         type: heading
@@ -690,7 +700,7 @@ body.is-mobile .setting-item[data-id*="settings-blur"] {
 body.is-popout-window::before {
   content: "";
   position: fixed;
-  inset: calc(-2 * var(--background-blur));
+  inset: calc(-2 * var(--splash-blur, var(--background-blur)));
   background-size: cover;
   background-position: center;
   contain: strict;
@@ -705,6 +715,7 @@ body.is-popout-window::before {
 body:not(.css-settings-manager) .app-container::before,
 body[inert]::after {
   --splash-color: var(--startup-color);
+  --splash-blur: var(--startup-blur);
 }
 
 /* === AUTO (default) === */
@@ -722,7 +733,7 @@ body.theme-dark.preset-true-glass[inert]::after {
       transparent 62%),
     var(--background-image-base64);
   background-blend-mode: color, screen, normal;
-  filter: brightness(0.68) saturate(1.18) blur(var(--background-blur));
+  filter: brightness(0.68) saturate(1.18) blur(var(--splash-blur, var(--background-blur)));
 }
 
 
@@ -734,7 +745,7 @@ body.theme-light.bg-auto:not(.preset-true-glass).is-popout-window::before,
 body.theme-light.preset-true-glass[inert]::after {
   background-image: linear-gradient(var(--gradient-angle), var(--splash-color, var(--gradient-from)) 0%, var(--splash-color, var(--gradient-to)) 100%);
   background-color: unset;
-  filter: blur(var(--background-blur));
+  filter: blur(var(--splash-blur, var(--background-blur)));
 }
 
 /* === GRADIENT (both modes) === */
@@ -814,7 +825,7 @@ body.theme-dark.preset-true-glass.is-popout-window::before {
 body.preset-true-glass[inert]::after {
   content: "";
   position: fixed;
-  inset: calc(-2 * var(--background-blur));
+  inset: calc(-2 * var(--splash-blur, var(--background-blur)));
   background-size: cover;
   background-position: center;
   z-index: 9999;
