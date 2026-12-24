@@ -273,7 +273,7 @@ settings:
         title: "Enable Startup Splash"
         description: "When off, the True Glass preset shows a see-through preview of your last session while Obsidian loads, if it's not working well enabling startup splash is a good fallback."
         type: class-toggle
-        default: true
+        default: false
     -
         id: startup-style
         title: "Startup Style"
