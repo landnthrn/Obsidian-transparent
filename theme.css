@@ -1472,6 +1472,266 @@ body.hide-canvas-dots svg.canvas-background {
 }
 
 
+/* ===================== True Glass: real blur behind menus ===================== */
+/*
+   backdrop-filter only draws a blurred copy on top of what is behind it. In a see-through window that copy
+   is see-through too, so the sharp text still shows. So with True Glass the blur is made inside the layer
+   behind the menu instead (.app-container, or .modal-container for a menu over a dialog):
+     1. The layer's background puts the solid --overlay-color behind its content, in the shape of the menu.
+     2. A ::before/::after "plate" on top blurs that. It is solid there, so the sharp text is fully covered.
+     3. The layer's mask turns that shape as see-through as --overlay-color, so the desktop shows through.
+
+   The menu's position comes from view timelines: each animation below maps its timeline to 0-10000px,
+   which gives the distance of one edge (t, b, l, r) from the window's edge.
+
+   The properties don't inherit and the shared ones are always set, on purpose: otherwise every open and
+   close restyles the whole page (over 100ms in a big vault). The plates measure for themselves instead.
+
+   Slots: d = dialog, m = menu, s = submenu, b = popup (suggestions, hover preview) or a second dialog.
+   Anything past these, older Obsidian installers and the separate Settings window, keep the normal backdrop-filter.
+*/
+@property --tg-dt { syntax: "<length>"; inherits: false; initial-value: 0px; }
+@property --tg-db { syntax: "<length>"; inherits: false; initial-value: 10000px; }
+@property --tg-dl { syntax: "<length>"; inherits: false; initial-value: 0px; }
+@property --tg-dr { syntax: "<length>"; inherits: false; initial-value: 10000px; }
+@property --tg-dx { syntax: "*"; inherits: false; }
+@property --tg-dy { syntax: "*"; inherits: false; }
+@property --tg-dw { syntax: "*"; inherits: false; }
+@property --tg-dh { syntax: "*"; inherits: false; }
+@property --tg-dc { syntax: "*"; inherits: false; }
+@property --tg-d-pos { syntax: "*"; inherits: false; }
+@property --tg-d-size { syntax: "*"; inherits: false; }
+@property --tg-mt { syntax: "<length>"; inherits: false; initial-value: 0px; }
+@property --tg-mb { syntax: "<length>"; inherits: false; initial-value: 10000px; }
+@property --tg-ml { syntax: "<length>"; inherits: false; initial-value: 0px; }
+@property --tg-mr { syntax: "<length>"; inherits: false; initial-value: 10000px; }
+@property --tg-mx { syntax: "*"; inherits: false; }
+@property --tg-my { syntax: "*"; inherits: false; }
+@property --tg-mw { syntax: "*"; inherits: false; }
+@property --tg-mh { syntax: "*"; inherits: false; }
+@property --tg-mc { syntax: "*"; inherits: false; }
+@property --tg-m-pos { syntax: "*"; inherits: false; }
+@property --tg-m-size { syntax: "*"; inherits: false; }
+@property --tg-st { syntax: "<length>"; inherits: false; initial-value: 0px; }
+@property --tg-sb { syntax: "<length>"; inherits: false; initial-value: 10000px; }
+@property --tg-sl { syntax: "<length>"; inherits: false; initial-value: 0px; }
+@property --tg-sr { syntax: "<length>"; inherits: false; initial-value: 10000px; }
+@property --tg-sx { syntax: "*"; inherits: false; }
+@property --tg-sy { syntax: "*"; inherits: false; }
+@property --tg-sw { syntax: "*"; inherits: false; }
+@property --tg-sh { syntax: "*"; inherits: false; }
+@property --tg-sc { syntax: "*"; inherits: false; }
+@property --tg-s-pos { syntax: "*"; inherits: false; }
+@property --tg-s-size { syntax: "*"; inherits: false; }
+@property --tg-bt { syntax: "<length>"; inherits: false; initial-value: 0px; }
+@property --tg-bb { syntax: "<length>"; inherits: false; initial-value: 10000px; }
+@property --tg-bl { syntax: "<length>"; inherits: false; initial-value: 0px; }
+@property --tg-br { syntax: "<length>"; inherits: false; initial-value: 10000px; }
+@property --tg-bx { syntax: "*"; inherits: false; }
+@property --tg-by { syntax: "*"; inherits: false; }
+@property --tg-bw { syntax: "*"; inherits: false; }
+@property --tg-bh { syntax: "*"; inherits: false; }
+@property --tg-bc { syntax: "*"; inherits: false; }
+@property --tg-b-pos { syntax: "*"; inherits: false; }
+@property --tg-b-size { syntax: "*"; inherits: false; }
+
+@keyframes tg-dt { from { --tg-dt: 0px; } to { --tg-dt: 10000px; } }
+@keyframes tg-db { from { --tg-db: 0px; } to { --tg-db: 10000px; } }
+@keyframes tg-dl { from { --tg-dl: 0px; } to { --tg-dl: 10000px; } }
+@keyframes tg-dr { from { --tg-dr: 0px; } to { --tg-dr: 10000px; } }
+@keyframes tg-mt { from { --tg-mt: 0px; } to { --tg-mt: 10000px; } }
+@keyframes tg-mb { from { --tg-mb: 0px; } to { --tg-mb: 10000px; } }
+@keyframes tg-ml { from { --tg-ml: 0px; } to { --tg-ml: 10000px; } }
+@keyframes tg-mr { from { --tg-mr: 0px; } to { --tg-mr: 10000px; } }
+@keyframes tg-st { from { --tg-st: 0px; } to { --tg-st: 10000px; } }
+@keyframes tg-sb { from { --tg-sb: 0px; } to { --tg-sb: 10000px; } }
+@keyframes tg-sl { from { --tg-sl: 0px; } to { --tg-sl: 10000px; } }
+@keyframes tg-sr { from { --tg-sr: 0px; } to { --tg-sr: 10000px; } }
+@keyframes tg-bt { from { --tg-bt: 0px; } to { --tg-bt: 10000px; } }
+@keyframes tg-bb { from { --tg-bb: 0px; } to { --tg-bb: 10000px; } }
+@keyframes tg-bl { from { --tg-bl: 0px; } to { --tg-bl: 10000px; } }
+@keyframes tg-br { from { --tg-br: 0px; } to { --tg-br: 10000px; } }
+
+@supports (timeline-scope: --a) and (mask-composite: subtract) and (color: rgb(from red r g b / 1)) {
+body.preset-true-glass:not(.is-mobile, .is-popout-modal) {
+  timeline-scope: --tg-d-y, --tg-d-x, --tg-e-y, --tg-e-x, --tg-m-y, --tg-m-x, --tg-s-y, --tg-s-x, --tg-p-y, --tg-p-x;
+}
+
+body.preset-true-glass:not(.is-mobile, .is-popout-modal) > .modal-container:nth-child(1 of .modal-container) > :is(.modal, .prompt) { view-timeline: --tg-d-y block, --tg-d-x inline; }
+body.preset-true-glass:not(.is-mobile, .is-popout-modal) > .modal-container:nth-child(2 of .modal-container) > :is(.modal, .prompt) { view-timeline: --tg-e-y block, --tg-e-x inline; }
+body.preset-true-glass:not(.is-mobile, .is-popout-modal) > .menu:nth-child(1 of .menu) { view-timeline: --tg-m-y block, --tg-m-x inline; }
+body.preset-true-glass:not(.is-mobile, .is-popout-modal) > .menu:nth-child(2 of .menu) { view-timeline: --tg-s-y block, --tg-s-x inline; }
+body.preset-true-glass:not(.is-mobile, .is-popout-modal) > :is(.suggestion-container, .popover):nth-child(1 of .suggestion-container, .popover) { view-timeline: --tg-p-y block, --tg-p-x inline; }
+
+/* The layer behind draws these now */
+body.preset-true-glass:not(.is-mobile, .is-popout-modal) > .modal-container:nth-child(1 of .modal-container) > :is(.modal, .prompt),
+body.preset-true-glass:not(.is-mobile, .is-popout-modal) > .modal-container:nth-child(2 of .modal-container) > :is(.modal, .prompt),
+body.preset-true-glass:not(.is-mobile, .is-popout-modal) > .menu:nth-child(1 of .menu),
+body.preset-true-glass:not(.is-mobile, .is-popout-modal) > .menu:nth-child(2 of .menu),
+body.preset-true-glass:not(.is-mobile, .is-popout-modal) > :is(.suggestion-container, .popover):nth-child(1 of .suggestion-container, .popover),
+body.preset-true-glass:not(.is-mobile, .is-popout-modal) > :is(.suggestion-container, .popover):nth-child(1 of .suggestion-container, .popover) .markdown-preview-view {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  background-color: var(--tr);
+}
+
+body.preset-true-glass:not(.is-mobile, .is-popout-modal) {
+  --tg-tint: rgb(from var(--overlay-color) r g b / 1);
+  --tg-corner: radial-gradient(closest-side, var(--tg-tint) calc(100% - 0.5px), transparent calc(100% + 0.5px));
+  --tg-shape: linear-gradient(var(--tg-tint) 0 0), linear-gradient(var(--tg-tint) 0 0), var(--tg-corner), var(--tg-corner), var(--tg-corner), var(--tg-corner);
+  --tg-add: add, add, add, add, add, add;
+}
+
+body.preset-true-glass:not(.is-mobile, .is-popout-modal):has(> :is(.modal-container, .menu, .suggestion-container, .popover)) .app-container {
+  animation: tg-dt linear both, tg-db linear both, tg-dl linear both, tg-dr linear both,
+    tg-mt linear both, tg-mb linear both, tg-ml linear both, tg-mr linear both,
+    tg-st linear both, tg-sb linear both, tg-sl linear both, tg-sr linear both,
+    tg-bt linear both, tg-bb linear both, tg-bl linear both, tg-br linear both;
+  animation-timeline: --tg-d-y, --tg-d-y, --tg-d-x, --tg-d-x, --tg-m-y, --tg-m-y, --tg-m-x, --tg-m-x, --tg-s-y, --tg-s-y, --tg-s-x, --tg-s-x, --tg-p-y, --tg-p-y, --tg-p-x, --tg-p-x;
+  animation-range: cover 0px cover 10000px, cover calc(100% - 10000px) cover 100%;
+  --tg-dx: calc(100vw - var(--tg-dl));
+  --tg-dy: calc(100vh - var(--tg-dt));
+  --tg-dw: max(0px, 10000px - var(--tg-dr) - var(--tg-dx));
+  --tg-dh: max(0px, 10000px - var(--tg-db) - var(--tg-dy));
+  --tg-dc: min(var(--modal-radius), var(--tg-dw) / 2, var(--tg-dh) / 2);
+  --tg-d-pos: var(--tg-dx) calc(var(--tg-dy) + var(--tg-dc)), calc(var(--tg-dx) + var(--tg-dc)) var(--tg-dy), var(--tg-dx) var(--tg-dy), calc(var(--tg-dx) + var(--tg-dw) - 2 * var(--tg-dc)) var(--tg-dy), var(--tg-dx) calc(var(--tg-dy) + var(--tg-dh) - 2 * var(--tg-dc)), calc(var(--tg-dx) + var(--tg-dw) - 2 * var(--tg-dc)) calc(var(--tg-dy) + var(--tg-dh) - 2 * var(--tg-dc));
+  --tg-d-size: var(--tg-dw) calc(var(--tg-dh) - 2 * var(--tg-dc)), calc(var(--tg-dw) - 2 * var(--tg-dc)) var(--tg-dh), calc(2 * var(--tg-dc)) calc(2 * var(--tg-dc)), calc(2 * var(--tg-dc)) calc(2 * var(--tg-dc)), calc(2 * var(--tg-dc)) calc(2 * var(--tg-dc)), calc(2 * var(--tg-dc)) calc(2 * var(--tg-dc));
+  --tg-mx: calc(100vw - var(--tg-ml));
+  --tg-my: calc(100vh - var(--tg-mt));
+  --tg-mw: max(0px, 10000px - var(--tg-mr) - var(--tg-mx));
+  --tg-mh: max(0px, 10000px - var(--tg-mb) - var(--tg-my));
+  --tg-mc: min(var(--menu-radius), var(--tg-mw) / 2, var(--tg-mh) / 2);
+  --tg-m-pos: var(--tg-mx) calc(var(--tg-my) + var(--tg-mc)), calc(var(--tg-mx) + var(--tg-mc)) var(--tg-my), var(--tg-mx) var(--tg-my), calc(var(--tg-mx) + var(--tg-mw) - 2 * var(--tg-mc)) var(--tg-my), var(--tg-mx) calc(var(--tg-my) + var(--tg-mh) - 2 * var(--tg-mc)), calc(var(--tg-mx) + var(--tg-mw) - 2 * var(--tg-mc)) calc(var(--tg-my) + var(--tg-mh) - 2 * var(--tg-mc));
+  --tg-m-size: var(--tg-mw) calc(var(--tg-mh) - 2 * var(--tg-mc)), calc(var(--tg-mw) - 2 * var(--tg-mc)) var(--tg-mh), calc(2 * var(--tg-mc)) calc(2 * var(--tg-mc)), calc(2 * var(--tg-mc)) calc(2 * var(--tg-mc)), calc(2 * var(--tg-mc)) calc(2 * var(--tg-mc)), calc(2 * var(--tg-mc)) calc(2 * var(--tg-mc));
+  --tg-sx: calc(100vw - var(--tg-sl));
+  --tg-sy: calc(100vh - var(--tg-st));
+  --tg-sw: max(0px, 10000px - var(--tg-sr) - var(--tg-sx));
+  --tg-sh: max(0px, 10000px - var(--tg-sb) - var(--tg-sy));
+  --tg-sc: min(var(--menu-radius), var(--tg-sw) / 2, var(--tg-sh) / 2);
+  --tg-s-pos: var(--tg-sx) calc(var(--tg-sy) + var(--tg-sc)), calc(var(--tg-sx) + var(--tg-sc)) var(--tg-sy), var(--tg-sx) var(--tg-sy), calc(var(--tg-sx) + var(--tg-sw) - 2 * var(--tg-sc)) var(--tg-sy), var(--tg-sx) calc(var(--tg-sy) + var(--tg-sh) - 2 * var(--tg-sc)), calc(var(--tg-sx) + var(--tg-sw) - 2 * var(--tg-sc)) calc(var(--tg-sy) + var(--tg-sh) - 2 * var(--tg-sc));
+  --tg-s-size: var(--tg-sw) calc(var(--tg-sh) - 2 * var(--tg-sc)), calc(var(--tg-sw) - 2 * var(--tg-sc)) var(--tg-sh), calc(2 * var(--tg-sc)) calc(2 * var(--tg-sc)), calc(2 * var(--tg-sc)) calc(2 * var(--tg-sc)), calc(2 * var(--tg-sc)) calc(2 * var(--tg-sc)), calc(2 * var(--tg-sc)) calc(2 * var(--tg-sc));
+  --tg-bx: calc(100vw - var(--tg-bl));
+  --tg-by: calc(100vh - var(--tg-bt));
+  --tg-bw: max(0px, 10000px - var(--tg-br) - var(--tg-bx));
+  --tg-bh: max(0px, 10000px - var(--tg-bb) - var(--tg-by));
+  --tg-bc: min(var(--radius-m), var(--tg-bw) / 2, var(--tg-bh) / 2);
+  --tg-b-pos: var(--tg-bx) calc(var(--tg-by) + var(--tg-bc)), calc(var(--tg-bx) + var(--tg-bc)) var(--tg-by), var(--tg-bx) var(--tg-by), calc(var(--tg-bx) + var(--tg-bw) - 2 * var(--tg-bc)) var(--tg-by), var(--tg-bx) calc(var(--tg-by) + var(--tg-bh) - 2 * var(--tg-bc)), calc(var(--tg-bx) + var(--tg-bw) - 2 * var(--tg-bc)) calc(var(--tg-by) + var(--tg-bh) - 2 * var(--tg-bc));
+  --tg-b-size: var(--tg-bw) calc(var(--tg-bh) - 2 * var(--tg-bc)), calc(var(--tg-bw) - 2 * var(--tg-bc)) var(--tg-bh), calc(2 * var(--tg-bc)) calc(2 * var(--tg-bc)), calc(2 * var(--tg-bc)) calc(2 * var(--tg-bc)), calc(2 * var(--tg-bc)) calc(2 * var(--tg-bc)), calc(2 * var(--tg-bc)) calc(2 * var(--tg-bc));
+  background-image: var(--tg-shape), var(--tg-shape), var(--tg-shape), var(--tg-shape);
+  background-position: var(--tg-d-pos), var(--tg-m-pos), var(--tg-s-pos), var(--tg-b-pos);
+  background-size: var(--tg-d-size), var(--tg-m-size), var(--tg-s-size), var(--tg-b-size);
+  background-repeat: no-repeat;
+  mask-image: linear-gradient(var(--overlay-color) 0 0), linear-gradient(#000 0 0), var(--tg-shape), var(--tg-shape), var(--tg-shape), var(--tg-shape);
+  mask-position: 0 0, 0 0, var(--tg-d-pos), var(--tg-m-pos), var(--tg-s-pos), var(--tg-b-pos);
+  mask-size: auto, auto, var(--tg-d-size), var(--tg-m-size), var(--tg-s-size), var(--tg-b-size);
+  mask-repeat: no-repeat;
+  mask-composite: add, subtract, var(--tg-add), var(--tg-add), var(--tg-add), var(--tg-add);
+}
+
+body.preset-true-glass:not(.is-mobile, .is-popout-modal):has(> :is(.menu, .suggestion-container, .popover, .modal-container:nth-child(2 of .modal-container))) > .modal-container {
+  animation: tg-mt linear both, tg-mb linear both, tg-ml linear both, tg-mr linear both,
+    tg-bt linear both, tg-bb linear both, tg-bl linear both, tg-br linear both;
+  animation-timeline: --tg-m-y, --tg-m-y, --tg-m-x, --tg-m-x, --tg-p-y, --tg-p-y, --tg-p-x, --tg-p-x;
+  animation-range: cover 0px cover 10000px, cover calc(100% - 10000px) cover 100%;
+  --tg-mx: calc(100vw - var(--tg-ml));
+  --tg-my: calc(100vh - var(--tg-mt));
+  --tg-mw: max(0px, 10000px - var(--tg-mr) - var(--tg-mx));
+  --tg-mh: max(0px, 10000px - var(--tg-mb) - var(--tg-my));
+  --tg-mc: min(var(--menu-radius), var(--tg-mw) / 2, var(--tg-mh) / 2);
+  --tg-m-pos: var(--tg-mx) calc(var(--tg-my) + var(--tg-mc)), calc(var(--tg-mx) + var(--tg-mc)) var(--tg-my), var(--tg-mx) var(--tg-my), calc(var(--tg-mx) + var(--tg-mw) - 2 * var(--tg-mc)) var(--tg-my), var(--tg-mx) calc(var(--tg-my) + var(--tg-mh) - 2 * var(--tg-mc)), calc(var(--tg-mx) + var(--tg-mw) - 2 * var(--tg-mc)) calc(var(--tg-my) + var(--tg-mh) - 2 * var(--tg-mc));
+  --tg-m-size: var(--tg-mw) calc(var(--tg-mh) - 2 * var(--tg-mc)), calc(var(--tg-mw) - 2 * var(--tg-mc)) var(--tg-mh), calc(2 * var(--tg-mc)) calc(2 * var(--tg-mc)), calc(2 * var(--tg-mc)) calc(2 * var(--tg-mc)), calc(2 * var(--tg-mc)) calc(2 * var(--tg-mc)), calc(2 * var(--tg-mc)) calc(2 * var(--tg-mc));
+  --tg-bx: calc(100vw - var(--tg-bl));
+  --tg-by: calc(100vh - var(--tg-bt));
+  --tg-bw: max(0px, 10000px - var(--tg-br) - var(--tg-bx));
+  --tg-bh: max(0px, 10000px - var(--tg-bb) - var(--tg-by));
+  --tg-bc: min(var(--radius-m), var(--tg-bw) / 2, var(--tg-bh) / 2);
+  --tg-b-pos: var(--tg-bx) calc(var(--tg-by) + var(--tg-bc)), calc(var(--tg-bx) + var(--tg-bc)) var(--tg-by), var(--tg-bx) var(--tg-by), calc(var(--tg-bx) + var(--tg-bw) - 2 * var(--tg-bc)) var(--tg-by), var(--tg-bx) calc(var(--tg-by) + var(--tg-bh) - 2 * var(--tg-bc)), calc(var(--tg-bx) + var(--tg-bw) - 2 * var(--tg-bc)) calc(var(--tg-by) + var(--tg-bh) - 2 * var(--tg-bc));
+  --tg-b-size: var(--tg-bw) calc(var(--tg-bh) - 2 * var(--tg-bc)), calc(var(--tg-bw) - 2 * var(--tg-bc)) var(--tg-bh), calc(2 * var(--tg-bc)) calc(2 * var(--tg-bc)), calc(2 * var(--tg-bc)) calc(2 * var(--tg-bc)), calc(2 * var(--tg-bc)) calc(2 * var(--tg-bc)), calc(2 * var(--tg-bc)) calc(2 * var(--tg-bc));
+  background-image: var(--tg-shape), var(--tg-shape);
+  background-position: var(--tg-m-pos), var(--tg-b-pos);
+  background-size: var(--tg-m-size), var(--tg-b-size);
+  background-repeat: no-repeat;
+  mask-image: linear-gradient(var(--overlay-color) 0 0), linear-gradient(#000 0 0), var(--tg-shape), var(--tg-shape);
+  mask-position: 0 0, 0 0, var(--tg-m-pos), var(--tg-b-pos);
+  mask-size: auto, auto, var(--tg-m-size), var(--tg-b-size);
+  mask-repeat: no-repeat;
+  mask-composite: add, subtract, var(--tg-add), var(--tg-add);
+}
+
+/* Plates */
+body.preset-true-glass:not(.is-mobile, .is-popout-modal):has(> :is(.modal-container, .menu, .suggestion-container, .popover)) .horizontal-main-container::before,
+body.preset-true-glass:not(.is-mobile, .is-popout-modal):has(> :is(.modal-container, .menu, .suggestion-container, .popover)) .horizontal-main-container::after,
+body.preset-true-glass:not(.is-mobile, .is-popout-modal):has(> :is(.modal-container, .menu, .suggestion-container, .popover)) .workspace::before,
+body.preset-true-glass:not(.is-mobile, .is-popout-modal):has(> :is(.modal-container, .menu, .suggestion-container, .popover)) .workspace::after,
+body.preset-true-glass:not(.is-mobile, .is-popout-modal):has(> :is(.menu, .suggestion-container, .popover, .modal-container:nth-child(2 of .modal-container))) > .modal-container::before,
+body.preset-true-glass:not(.is-mobile, .is-popout-modal):has(> :is(.menu, .suggestion-container, .popover, .modal-container:nth-child(2 of .modal-container))) > .modal-container::after {
+  content: "";
+  position: fixed;
+  inset: calc(100vh - var(--tg-mt)) calc(100vw - 10000px + var(--tg-mr)) calc(100vh - 10000px + var(--tg-mb)) calc(100vw - var(--tg-ml));
+  animation: tg-mt linear both, tg-mb linear both, tg-ml linear both, tg-mr linear both;
+  animation-range: cover 0px cover 10000px, cover calc(100% - 10000px) cover 100%;
+  pointer-events: none;
+  -webkit-backdrop-filter: blur(var(--ui-blur));
+  backdrop-filter: blur(var(--ui-blur));
+}
+
+body.preset-true-glass:not(.is-mobile, .is-popout-modal):has(> :is(.modal-container, .menu, .suggestion-container, .popover)) .horizontal-main-container::before {
+  animation-timeline: --tg-d-y, --tg-d-y, --tg-d-x, --tg-d-x;
+  border-radius: var(--modal-radius);
+  z-index: 20;
+}
+
+body.preset-true-glass:not(.is-mobile, .is-popout-modal):has(> :is(.modal-container, .menu, .suggestion-container, .popover)) .horizontal-main-container::after,
+body.preset-true-glass:not(.is-mobile, .is-popout-modal):has(> :is(.menu, .suggestion-container, .popover, .modal-container:nth-child(2 of .modal-container))) > .modal-container::after {
+  animation-timeline: --tg-p-y, --tg-p-y, --tg-p-x, --tg-p-x;
+  border-radius: var(--radius-m);
+  z-index: 21;
+}
+
+body.preset-true-glass:not(.is-mobile, .is-popout-modal):has(> :is(.modal-container, .menu, .suggestion-container, .popover)) .workspace::before,
+body.preset-true-glass:not(.is-mobile, .is-popout-modal):has(> :is(.menu, .suggestion-container, .popover, .modal-container:nth-child(2 of .modal-container))) > .modal-container::before {
+  animation-timeline: --tg-m-y, --tg-m-y, --tg-m-x, --tg-m-x;
+  border-radius: var(--menu-radius);
+  z-index: 22;
+}
+
+body.preset-true-glass:not(.is-mobile, .is-popout-modal):has(> :is(.modal-container, .menu, .suggestion-container, .popover)) .workspace::after {
+  animation-timeline: --tg-s-y, --tg-s-y, --tg-s-x, --tg-s-x;
+  border-radius: var(--menu-radius);
+  z-index: 23;
+}
+
+body.preset-true-glass:not(.is-mobile, .is-popout-modal):has(> .modal-container > .modal.mod-settings) .horizontal-main-container::before {
+  -webkit-backdrop-filter: blur(var(--settings-blur));
+  backdrop-filter: blur(var(--settings-blur));
+}
+
+/* A second dialog takes the popup slot */
+body.preset-true-glass:not(.is-mobile, .is-popout-modal):has(> .modal-container:nth-child(2 of .modal-container)) .app-container {
+  animation-timeline: --tg-d-y, --tg-d-y, --tg-d-x, --tg-d-x, --tg-m-y, --tg-m-y, --tg-m-x, --tg-m-x, --tg-s-y, --tg-s-y, --tg-s-x, --tg-s-x, --tg-e-y, --tg-e-y, --tg-e-x, --tg-e-x;
+  --tg-bc: min(var(--modal-radius), var(--tg-bw) / 2, var(--tg-bh) / 2);
+}
+
+body.preset-true-glass:not(.is-mobile, .is-popout-modal):has(> .modal-container:nth-child(2 of .modal-container)) > .modal-container:nth-child(1 of .modal-container) {
+  animation-timeline: --tg-m-y, --tg-m-y, --tg-m-x, --tg-m-x, --tg-e-y, --tg-e-y, --tg-e-x, --tg-e-x;
+  --tg-bc: min(var(--modal-radius), var(--tg-bw) / 2, var(--tg-bh) / 2);
+}
+
+body.preset-true-glass:not(.is-mobile, .is-popout-modal):has(> .modal-container:nth-child(2 of .modal-container)) .horizontal-main-container::after,
+body.preset-true-glass:not(.is-mobile, .is-popout-modal):has(> .modal-container:nth-child(2 of .modal-container)) > .modal-container:nth-child(1 of .modal-container)::after {
+  animation-timeline: --tg-e-y, --tg-e-y, --tg-e-x, --tg-e-x;
+  border-radius: var(--modal-radius);
+}
+
+/* Nothing to blur behind the glass itself, and it would spread the solid shapes above */
+body.preset-true-glass:not(.is-mobile, .is-popout-modal):has(> :is(.modal-container, .menu, .suggestion-container, .popover)) .app-container::before {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+}
+
+/* ===================== True Glass: real blur behind menus ===================== */
+
 /* ===================== mobile ===================== */
 .is-phone .menu-group .menu-item.is-label {
   /* better context menu label on folders */
